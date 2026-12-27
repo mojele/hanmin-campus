@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한민고 3D · 영상과 구현 화면 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c43;background:#f2f5f7;font:16px/1.65 "Malgun Gothic",sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 5vw 65px}header{padding-bottom:20px}h1{font-size:clamp(23px,4vw,34px);margin:5px 0 9px;letter-spacing:-.06em}p{margin:0 0 14px;color:#496274}b{font-size:12px;letter-spacing:2px;color:#26725f}a{color:#15519a;text-underline-offset:4px}header a{font-weight:bold}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}button{background:white;color:#183d5a;border:1px solid #ccd9e4;font:inherit;font-size:14px;font-weight:bold;padding:8px 15px;border-radius:22px;cursor:pointer}button[aria-pressed=true]{color:white;background:#164776;border-color:#164776}section{background:white;border:1px solid #d2dde4;border-radius:18px;overflow:hidden}img{width:100%;display:block;aspect-ratio:1.6}article{padding:18px 24px}h2{margin:0;font-size:21px}article a{margin-right:14px;display:inline-block}footer{font-size:14px;color:#586d7f;margin:14px 0}
+</style></head>
+<body><main><header><b>HANMIN ACADEMY　/　3D</b><h1>기숙사 광장과 교정 둘러보기</h1><p>장소별로 시뮬레이터 화면을 보고, 아래 링크에서 한얼의 공식 영상과 비교하세요.</p><a href="../dist/Hanmin3D.html">시뮬레이터 열기 ↗</a></header>
+<nav aria-label="장소"></nav>
+<section><a id="full" target="_blank"><img id="view" alt=""></a><article aria-live="polite"><h2></h2><p></p><div></div></article></section>
+<footer>위 화면은 시뮬레이터에서 촬영했습니다. 바닥 높이와 가구 치수는 도면과 영상에 따른 근삿값입니다. 영상 링크는 인터넷이 필요합니다.</footer></main>
+<script>
+const promo='x_8R_hjudE8',recent='IC5Hx6oW80c'
+const vlog='dTniHWQHyhU',tour='WPQoZcG5N7I'
+const entries=[
+['기숙사 광장','dorm','HANMIN 화단 왼쪽은 아름재와 매점으로 가는 길입니다. 오른쪽에 곡선 경사로, 마루재 계단, 보행 경사로가 차례로 보입니다.',[recent,16,'광장 정면'],[promo,177,'농구장에서 본 광장']],
+['마루재 계단','maru','연한 벽돌 외벽이 둥글게 돌아가는 현관 앞에 넓은 돌계단과 흰 원기둥을 두었습니다. 계단을 오른 뒤 오른쪽으로 돌아 보행 경사로로 내려가세요.',[tour,353,'마루재 입구'],[promo,177,'현관 표지']],
+['곡선 경사로','driveway','흰 옹벽, 금속 난간과 노랑·검정 연석을 따라 위쪽으로 오릅니다. 상부 계단과 만나는 높이와 합류 위치는 배치도와 영상에 맞춰 추정했습니다.',[tour,354,'경사로 입구'],[recent,17,'광장']],
+['보행 경사로','ramp','마루재 외벽을 따라 현관 옆까지 연결됩니다. 보행 경사로와 직선 계단은 같은 높이의 현관 앞에서 만납니다.',[promo,177,'현관 오른쪽'],[tour,355,'손잡이와 옹벽']],
+['아름재 쪽 길','areum','붉은 포장길에서 매점의 파란 유리창, 왼쪽 교표와 청록색 차양을 볼 수 있습니다. 매점 입구는 차양 아래 오른쪽입니다.',[vlog,138,'포장길'],[vlog,143,'매점 전면']],
+['매점 옆 계단','shop-stairs','차양을 통과하면 매점 옆 계단으로 이어집니다. 영상에서 보이지 않는 계단참 깊이와 상부 구간 단수는 근삿값입니다.',[vlog,143,'차양과 계단']],
+['매점 입구','shop-entry','아름재 쪽에서 들어가도록 출입구를 냈습니다. 교사동 안의 한민문구와 구분됩니다. 문 폭과 표지판은 탐방용으로 근사했습니다.',[vlog,144,'매점 옆면'],[vlog,151,'한민문구']],
+['매점 내부','snacks','시계가 달린 목재 기둥, 계산대 두 곳, 상부 창과 흰 과자 진열대를 참고했습니다. 상품 배치와 개수는 예시입니다. 음료 냉장고는 실제 위치 확인 전까지 보류했습니다.',[tour,465,'계산대와 시계'],['J0Ia6BUJ7TY',292,'과자 진열대'],[vlog,147,'위치 미확인 냉장고']],
+['농구장','basketball','백마관과 교사동 끝 사이에 녹색 코트와 파란색 득점 구역을 배치했습니다. 기숙사 광장 쪽으로 사각 조형물이 보입니다.',[promo,173,'바닥과 조형물'],[promo,178,'기숙사 방향'],[promo,179,'농구대']],
+['운동장','pitch','스탠드 중앙의 지붕 있는 단상, 국기 게양대와 도서관 앞 현수막을 볼 수 있습니다. 현수막은 홍보영상 촬영 시점 기준입니다.',[recent,14,'본관'],['WPQoZcG5N7I',516,'운동장 정면']],
+['트랙','track','운동장과 교사동 사이의 네 단과 파란 레인입니다. 운동장 바닥은 교사동 1층보다 약 1.4m 낮습니다.',[promo,171,'스탠드'],[promo,184,'잔디와 트랙']],
+['중앙 단상','stage','단상 위에서 운동장을 바라본 시점입니다. 난간 앞에서 양옆으로 내려갈 수 있습니다.',[promo,15,'지붕과 게양대'],['WPQoZcG5N7I',524,'단상 양쪽 계단']],
+['한얼문','gatehouse','갈색 지붕, 기둥, 외부 교명 벽과 차도·보행로의 경계를 살폈습니다.',[recent,13,'정문']],
+['교사동','gate','중앙 현관 앞은 블록 포장으로 연결했습니다. 출입문 너머로 실내 라운지가 보입니다.',[promo,15,'교사동 앞']],
+['중앙 로비','lobby','중정 쪽 유리문과 원형 기둥을 기준으로 지구본, 원형 테이블, 깃발과 실내 무대를 배치했습니다. 기수별 전시벽의 정확한 위치는 보류했습니다.',['J0Ia6BUJ7TY',271,'지구본과 무대'],[promo,20,'테이블과 목재 바닥'],['8N6gzBqe3qY',436,'무대 정면']],
+['조감도','campus','정문에서 운동장을 건너 백마관과 기숙사 사이에 있는 농구장까지 전체 배치를 확인하세요.',[promo,173,'농구장 주변']]
+]
+const $=s=>document.querySelector(s)
+function openPlace(i){
+ const [name,img,desc,...links]=entries[i]
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ $('#full').href=$('#view').src='../captures/'+img+'.png'
+ $('#view').alt=name+' 구현 화면'
+ $('h2').textContent=name
+ $('article p').textContent=desc
+ $('article div').replaceChildren(...links.map(([id,t,caption])=>{
+  let a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id+'&t='+t+'s';a.target='_blank';a.rel='noopener'
+  a.textContent=caption+' '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' ↗';return a
+ }))
+}
+entries.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>openPlace(i);$('nav').append(b)})
+openPlace(0)
+</script></body></html>

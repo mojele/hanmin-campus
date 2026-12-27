@@ -1,0 +1,7 @@
+node_modules/
+dist/
+tmp/
+captures/
+*.log
+도면/
+

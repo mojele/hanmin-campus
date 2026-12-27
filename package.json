@@ -1,0 +1,25 @@
+{
+  "name": "hanmin-campus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/portable.mjs",
+    "preview": "vite preview",
+    "test": "node --test tests/site.test.mjs tests/walk.test.mjs",
+    "capture": "node tools/capture.mjs",
+    "plans": "node tools/plans.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-kr": "^6.0.0",
+    "lucide": "^0.468.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@mlightcad/libredwg-web": "^0.10.1",
+    "playwright-core": "^1.51.1",
+    "prettier": "^3.5.3",
+    "vite": "^6.4.6"
+  }
+}
