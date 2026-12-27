@@ -65,8 +65,8 @@ export const hallHeight = (z) => -5.4 * Math.max(0, Math.min(1, (-z - 24.5) / 14
 // Remain on the continuous flight nearest the previous foot height.
 // A floor number alone cannot distinguish the two landings above and below it.
 function step(p, x, z, boxes) {
-  if (blocked(x, z, boxes[p.f])) return
-  let y = p.f ? levels[p.f] : groundY(x, z),
+  if (blocked(x, z, boxes[p.f], 0.31, p.y)) return
+  let y = p.f ? levels[p.f] : groundY(x, z, p.y),
     core = null
   if (!p.f && x > 0.6 && x < 20.3 && z < -24.5 && z > -46.5) y = hallHeight(z)
   for (const s of stairs) {

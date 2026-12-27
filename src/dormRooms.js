@@ -222,25 +222,24 @@ function study(b, boxes) {
   b.box(0, 2.672, -17.813, 0.013, 0.093, 0.01, ash)
   b.box(0.03, 2.614, -17.81, 0.075, 0.013, 0.01, ash, 0, 0, -0.51)
 }
-function shell(b, boxes, hall) {
+// Only the room shell belongs here. The door opens directly onto the shared corridor.
+export function makeSuite(hall) {
+  const scene = new T.Group(),
+    b = new Batch(scene),
+    boxes = []
   const w = hall ? 14 : 5.4,
     d = hall ? 18 : 7.35,
     h = hall ? 3.15 : 2.69,
-    r = hall ? 1.1 : 0.64,
-    depth = hall ? 3 : 2.6
+    r = hall ? 1.1 : 0.64
   const wall = (x, z, width, length) => {
     b.box(x, h / 2, z, width, h, length, ivory)
     b.box(x, 0.07, z, width + 0.026, 0.14, length + 0.026, ash)
     boxes.push([x, z, width, length])
   }
   wall(0, -d, w, 0.12)
-  wall(0, depth, w, 0.12)
-  b.flat(0, 0.005, depth / 2, w, depth, tile)
-  ceiling(b, 0, depth / 2, w, depth, h)
   for (const s of [-1, 1]) {
-    wall((s * w) / 2, (depth - d) / 2, 0.12, d + depth)
+    wall(s * (w / 2 - 0.04), -d / 2, 0.08, d)
     wall((s * (w / 2 + r)) / 2, 0, w / 2 - r, 0.12)
-    lamp(b, s * w * 0.24, depth / 2, h)
     b.box(s * r, 1.106, 0, 0.069, 2.22, 0.17, steel)
     if (hall) {
       b.box(s * (r + 0.556), 1.077, 0.097, 1.1, 2.154, 0.055, 0x9ab5be)
@@ -249,71 +248,15 @@ function shell(b, boxes, hall) {
   }
   b.box(0, (h + 2.21) / 2, 0, r * 2, h - 2.21, 0.12, ivory)
   b.box(0, 2.205, 0, 2 * r + 0.077, 0.077, 0.18, steel)
-  b.face(0, 2.398, 0.081, 1.03, 0.259, label(hall ? '면 학 실' : '4인실', '#305063', '#ffffff', 4))
   if (hall) {
-    b.face(4.2, 1.65, 0.074, 1.8, 0.46, label('←  면학실'))
-    b.box(-6.9, 1.15, 1.5, 0.064, 2.3, 2.59, 0x465567)
-    for (let s of [-1, 1]) b.box(-6.829, 1.12, 1.5 + s * 0.117, 0.035, 0.65, 0.046, steel)
+    b.face(0, 2.45, 0.08, 1.65, 0.35, label('면 학 실'))
+    study(b, boxes)
   } else {
-    b.box(0, 1.12, 2.49, 2.31, 2.24, 0.075, 0x465567)
-    b.face(0, 2.398, 2.515, 1.04, 0.22, label('나가는 곳', '#256858'), PI)
-    for (const s of [-1, 1]) {
-      b.box(s * 0.58, 1.4, 2.441, 1.075, 1.41, 0.025, 0x95adba)
-      b.box(s * 0.14, 1.09, 2.38, 0.048, 0.63, 0.075, white)
-    }
     b.box(-0.587, 1.078, -0.63, 0.072, 2.156, 1.215, 0xa9b3b7)
     b.face(-0.539, 1.577, -0.71, 0.318, 0.417, notes, PI / 2)
     b.box(-0.493, 1.01, -1.03, 0.098, 0.039, 0.227, ash)
     b.face(-1.11, 1.5, 0.072, 0.32, 0.42, notes)
+    room(b, boxes)
   }
-}
-export function makeInterior(kind) {
-  const hall = kind === 'study',
-    scene = new T.Scene(),
-    b = new Batch(scene),
-    boxes = []
-  scene.background = new T.Color(0xdedbd4)
-  scene.add(new T.HemisphereLight(0xfffbef, 0xdce4f0, 2.39))
-  const sun = new T.DirectionalLight(0xfff7e7, 1.1)
-  sun.position.set(5, 7, -3)
-  const fill = new T.PointLight(0xfff9ed, 2.5, 7, 1.5)
-  scene.add(sun, fill)
-  shell(b, boxes, hall)
-  if (hall) study(b, boxes)
-  else room(b, boxes)
-  b.flush(7)
-  return { kind, scene, boxes, fill, radius: hall ? 0.31 : 0.24 }
-}
-export function interiorMap(canvas, tour, p) {
-  const c = canvas.getContext('2d'),
-    hall = tour.kind === 'study'
-  c.resetTransform()
-  c.fillStyle = '#e7ebef'
-  c.fillRect(0, 0, canvas.width, canvas.height)
-  c.save()
-  c.translate(canvas.width / 2, canvas.height / 2)
-  const scale = canvas.height / (hall ? 23 : 11)
-  c.scale(scale, scale)
-  c.translate(0, hall ? 7.5 : 2.4)
-  c.fillStyle = '#fffaf0'
-  c.fillRect(hall ? -7 : -2.7, hall ? -18 : -7.35, hall ? 14 : 5.4, hall ? 21 : 9.95)
-  for (const [x, z, w, d] of tour.boxes) {
-    c.fillStyle = Math.min(w, d) < 0.14 ? '#536274' : '#c6a57a'
-    c.fillRect(x - w / 2, z - d / 2, w, d)
-  }
-  c.translate(p.x, p.z)
-  c.rotate(-p.a)
-  c.scale(1 / scale, 1 / scale)
-  c.fillStyle = '#1668ca'
-  c.strokeStyle = 'white'
-  c.lineWidth = 4
-  c.beginPath()
-  c.moveTo(0, -25)
-  c.lineTo(18, 18)
-  c.lineTo(0, 11)
-  c.lineTo(-18, 18)
-  c.closePath()
-  c.fill()
-  c.stroke()
-  c.restore()
+  return { root: b.flush(), boxes }
 }

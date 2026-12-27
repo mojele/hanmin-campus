@@ -52,22 +52,26 @@ export const sites = [
   {
     name: '매점',
     icon: 'ShoppingBasket',
-    start: [...shopPoint(-3.54, -7.4), shopAngle + Math.PI - 0.07, 0, -0.035],
+    start: [...shopPoint(-3.54, -11.8), shopAngle + Math.PI - 0.07, 0, -0.035],
   },
   { name: '아름재 쪽 길', icon: 'Footprints', start: [...shopPoint(-7.22, 13.8), shopAngle - 0.23, 0, 0.07] },
   { name: '매점 옆 계단', icon: 'Footprints', start: [...shopPoint(-9, 1.97), shopAngle, 0, 0.23] },
   { name: '기숙사 윗광장', icon: 'Footprints', start: [203, -44, -1.17, 0, -0.035] },
   { name: '아름재 입구', icon: 'DoorOpen', start: fromDoor(dormDoors[0], 7) },
-  { name: '마루재 윗문', icon: 'DoorOpen', start: fromDoor(dormDoors[1], 7) },
+  { name: '마루재 통로 입구', icon: 'DoorOpen', start: fromDoor(dormDoors[1], 6), height: 0 },
   { name: '마루재 현관', icon: 'DoorOpen', start: fromDoor(dormDoors[2], 4) },
-  { name: '마루재 호실', icon: 'BedDouble', start: fromDoor(dormDoors[1], 3), tour: [1, 'room'] },
+  { name: '마루재 호실', icon: 'BedDouble', start: fromDoor(dormDoors[2], 3), tour: [2, 'room'] },
   { name: '아름재 호실', icon: 'BedDouble', start: fromDoor(dormDoors[0], 3), tour: [0, 'room'] },
   { name: '마루재 면학실', icon: 'School', start: fromDoor(dormDoors[2], 3), tour: [2, 'study'] },
-  { name: '아름재 면학실', icon: 'School', start: fromDoor(dormDoors[0], 3), tour: [0, 'study'] },
+  { name: '아름재 면학실', icon: 'School', start: fromDoor(dormDoors[3], 3), tour: [3, 'study'] },
   { name: '식당 옆 데크', icon: 'Footprints', start: [154.6, -10.96, 1.24, 0, -0.09] },
   { name: '식당 출구', icon: 'DoorOpen', start: [141, -22.94, -Math.PI / 2, 0, -0.08] },
   { name: '계단 옆 통로', icon: 'Footprints', start: [194, -7.1, -0.76, 0, 0] },
   { name: '흔들의자', icon: 'Footprints', start: [196, -48.5, -0.38, 0, -0.1] },
+  { name: '아름재 1층 입구', icon: 'DoorOpen', start: fromDoor(dormDoors[3], 6), height: 0 },
+  { name: '기숙사 연결 통로', icon: 'Footprints', start: [208, -21, -0.48, 0, 0.04], height: 0 },
+  { name: '매점 뒷벽', icon: 'ShoppingBasket', start: [...shopPoint(-9, -12), shopAngle - 1.58, 0, -0.21] },
+  { name: '마루재 2층 복도', icon: 'Footprints', start: fromDoor(dormDoors[2], 3), tour: [2, 'hall'] },
 ]
 export { inBuilding as inside } from './structure.js'
 export const paths = [
@@ -97,8 +101,9 @@ export function localPoint(x, z, box) {
     s = Math.sin(a)
   return [c * (x - cx) - s * (z - cz), s * (x - cx) + c * (z - cz)]
 }
-export function blocked(x, z, boxes, r = 0.31) {
+export function blocked(x, z, boxes, r = 0.31, y) {
   return boxes.some((box) => {
+    if (y < box.minY || y > box.maxY) return false
     const [u, v] = localPoint(x, z, box)
     return Math.abs(u) < box[2] / 2 + r && Math.abs(v) < box[3] / 2 + r
   })

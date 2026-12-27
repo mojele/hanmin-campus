@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Batch, PI, material, texture, label } from './kit.js'
-import { shopPoint, shopAngle, shopY as H, backHeight } from './approach.js'
+import { rearEdge, shopRear, shopPoint, shopAngle, shopY as H, backHeight } from './approach.js'
 import { guard } from './maru.js'
 import { glass, lit } from './finishes.js'
 import { seeded } from './site.js'
@@ -125,6 +125,12 @@ function sideApproach(b, boxes) {
       }
     }),
   )
+  // Short transverse connection from the canopy to the lower covered path.
+  for (let i = 0; i < 8; i++) {
+    const height = (i + 1) * 0.15
+    b.box(-13.25 + i * 0.3, height / 2, -2.85, 0.3, height, 4.3, 0xbab6ad)
+    b.box(-13.25 + i * 0.3, height - 0.018, -2.85, 0.313, 0.04, 4.3, 0xd8d5cb)
+  }
   const tilt = Math.atan(H / 13)
   b.box(-9, H / 2 - 0.058, 6.5, 4, 0.116, Math.hypot(13, H), 0xa48276, 0, tilt)
   b.face(-9, H / 2 + 0.008, 6.5, 4, Math.hypot(13, H), paving, 0, -PI / 2 + tilt)
@@ -165,8 +171,28 @@ function sideApproach(b, boxes) {
   }
 }
 function shell(b, boxes) {
-  b.box(0, H / 2, -3.45, 14, H, 12.1, 0xbebeb7)
-  b.box(0, H + 0.003, -4.75, 13.92, 0.012, 9.45, 0xc4cf97)
+  function slab(front, y, h, color) {
+    const ring = [[-7, front], ...rearEdge, [7, front]]
+    const g = new T.ExtrudeGeometry(new T.Shape(ring.map(([u, v]) => new T.Vector2(u, -v))), {
+      depth: h,
+      bevelEnabled: false,
+    })
+    g.rotateX(-PI / 2)
+    const mesh = new T.Mesh(g, new T.MeshLambertMaterial({ color }))
+    mesh.position.y = y
+    mesh.castShadow = mesh.receiveShadow = true
+    b.root.add(mesh)
+  }
+  slab(2.6, 0, H, 0xbebeb7)
+  slab(0, H, 0.012, 0xc4cf97)
+  slab(0.12, H + 3.48, 0.1, white)
+  slab(0.27, H + 3.58, 0.23, navy)
+  for (let i = 1; i < rearEdge.length; i++) {
+    const [u, v] = rearEdge[i - 1],
+      [x, z] = rearEdge[i]
+    b.line(u, v, x, z, H + 1.76, 0.16, 3.52, 0xdcdcdc)
+    boxes.push([(u + x) / 2, (v + z) / 2, Math.hypot(x - u, z - v), 0.16, Math.atan2(v - z, x - u)])
+  }
   for (let i = 0; i < 8; i++) {
     const y = (H * (i + 1)) / 8
     b.box(0, y / 2, 5.2 - 0.325 * (i + 0.5), 14, y, 0.325, 0xaaa9a4)
@@ -178,13 +204,11 @@ function shell(b, boxes) {
     b.post(u, H + 0.046, 1.21, 0.65, 0.09, navy)
     boxes.push([u, 1.21, 1, 1])
   }
-  b.box(0, H + 3.69, -4.72, 14.4, 0.24, 9.99, navy)
-  b.box(0, H + 3.53, -4.74, 14.15, 0.1, 9.74, white)
-  b.box(0, H + 1.76, -9.5, 14, 3.52, 0.15, 0xdcdcdc)
-  b.box(7, H + 1.76, -4.75, 0.16, 3.52, 9.5, 0xd1d0ce)
+  const end = shopRear(7)
+  b.box(7, H + 1.76, end / 2, 0.16, 3.52, -end, 0xd1d0ce)
   b.box(0, H + 1.76, -0.05, 13.9, 3.44, 0.045, glass)
   b.face(0, H + 1.76, 0.03, 13.9, 3.48, windows)
-  boxes.push([0, 0, 14, 0.15], [0, -9.5, 14, 0.16], [7, -4.75, 0.16, 9.5])
+  boxes.push([0, 0, 14, 0.15], [7, end / 2, 0.16, -end])
   for (let u = -6; u <= 6; u += 2) b.box(u, H + 1.76, 0.065, 0.052, 3.52, 0.095, silver)
   for (let y of [0.08, 1.02, 2.44, 3.5]) b.box(0, H + y, 0.072, 14, 0.052, 0.1, silver)
   for (let k of [1, -1]) {
@@ -194,7 +218,7 @@ function shell(b, boxes) {
   b.face(-6.55, H + 3.01, 0.15, 0.58, 0.69, shield)
   for (const [v, d] of [
     [-0.49, 0.98],
-    [-6.18, 6.64],
+    [-8.53, 11.34],
   ]) {
     b.box(-7, H + 1.115, v, 0.15, 2.23, d, 0xc6cbcb)
     b.box(-7, H + 3.445, v, 0.15, 0.19, d, silver)
@@ -211,7 +235,7 @@ function shell(b, boxes) {
     b.box(-7.18, H + 1.21, v + (v < -2 ? -0.48 : 0.48), 0.07, 2.42, 0.95, glass)
   }
   for (let x = -5; x < 7; x += 2)
-    for (let z of [-2.3, -5.1, -8]) {
+    for (let z of [-2.3, -5.5, -8.7, -11.9]) {
       b.box(x, H + 3.45, z, 0.39, 0.058, 1.19, silver)
       b.box(x, H + 3.412, z, 0.33, 0.024, 1.14, lit)
     }
@@ -257,10 +281,10 @@ const products = ['초코파이', '버터링', '쌀과자', '초코칩', '크래
   },
 )
 function merchandise(b, boxes) {
-  for (let j = 0; j < 19; j++) {
+  for (let j = 0; j < 34; j++) {
     b.box(-6.82, H + 1.11, -3.1 - j * 0.33, 0.18, 2.22, 0.322, 0xe3dccc)
   }
-  b.box(-6.81, H + 2.24, -6, 0.24, 0.08, 6.8, white)
+  b.box(-6.81, H + 2.24, -8.5, 0.24, 0.08, 11.35, white)
   const r = seeded(157)
   // White wire-backed displays with stacked snack boxes and packet rows.
   function rack(x, z, count, side) {
@@ -292,9 +316,9 @@ function merchandise(b, boxes) {
     }
     b.ao(x, z, 2, w + 1, H + 0.022)
   }
-  rack(-6.51, -6.33, 18, 1)
-  rack(-0.53, -5.98, 14, 2)
-  rack(3.36, -5.98, 14, 2)
+  rack(-6.51, -8.35, 32, 1)
+  rack(-0.76, -7.88, 24, 2)
+  rack(3.64, -7.88, 24, 2)
   // Cash registers facing the aisles. Leave an open path from the side door.
   b.ao(-0.92, -1.15, 9, 2.6, H + 0.025)
   b.box(-0.92, H + 0.51, -1.1, 6.23, 0.94, 0.82, oak)
@@ -366,10 +390,7 @@ function garden(b, boxes) {
       )
     }
   }
-  for (const [x, z] of [
-    [-12.1, -2],
-    [-11.59, 4.3],
-  ]) {
+  for (const [x, z] of [[-11.59, 4.3]]) {
     b.post(x, 2.09, z, 0.11, 4.2, 0x564939)
     for (let k = 0; k < 28; k++)
       b.add(

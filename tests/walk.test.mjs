@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Group } from 'three'
 import { stairs, walk, point, hallHeight } from '../src/stairs.js'
-import { blocked, levels, sites, move } from '../src/site.js'
+import { blocked, levels, sites } from '../src/site.js'
 
 // Generate the same colliders as the browser. Only texture painting needs a DOM.
 const paint = new Proxy({}, { get: () => () => paint })
@@ -15,9 +15,8 @@ const boxes = [[], [], [], []]
 environment(scene, boxes[0])
 architecture(scene, boxes, boxes[0])
 boxes.forEach((list, f) => interior(scene, f, list))
-const { makeInterior } = await import('../src/dormRooms.js')
-const dormRoom = makeInterior('room'),
-  studyHall = makeInterior('study')
+const { buildDorm, dormStart, walkDorm, dormName } = await import('../src/dorm.js')
+const dorms = [buildDorm(true), buildDorm(false)]
 delete globalThis.document
 const at = (x, z, f) => ({ x, z, f, y: levels[f] })
 function to(p, x, z) {
@@ -27,9 +26,10 @@ function to(p, x, z) {
 test('All start positions and shortcuts clear the actual walls and furnishings', () => {
   for (const {
     name,
+    height,
     start: [x, z, , f],
   } of sites)
-    assert.equal(blocked(x, z, boxes[f]), false, name)
+    assert.equal(blocked(x, z, boxes[f], 0.31, height ?? groundY(x, z)), false, name)
   for (let f = 0; f < 4; f++) assert.equal(blocked(51, -11, boxes[f]), false)
 })
 for (const s of stairs) {
@@ -243,11 +243,11 @@ test('Reach the shop through the Areumjae entrance, walk both aisles and return 
       [-5.25, -1.92],
       [-5.25, -3],
       [-3.2, -3],
-      [-3.2, -8.35],
-      [1.47, -8.35],
+      [-3.2, -11.97],
+      [1.47, -11.97],
       [1.47, -2.8],
       [5.5, -2.8],
-      [5.5, -8.35],
+      [5.5, -11.97],
     ].map(([u, v]) => shopPoint(u, v)),
   ]
   follow(p, path)
@@ -295,11 +295,11 @@ test('Railings block shortcuts off both ramps and the shop window is solid', () 
   assert.ok(s.z < shopPoint(4, 0)[1])
 })
 
-test('The courtyard connects both dorm entrances to the stair landing', () => {
+test('The courtyard connects only the Areumjae upper entrance to the stair landing', () => {
   const p = at(...shopPoint(-9, -2), 0)
   p.y = shopY
   follow(p, [shopPoint(-9, -16), [202, -45]])
-  for (const door of dormDoors.slice(0, 2)) {
+  for (const door of dormDoors.slice(0, 1)) {
     const route = [[211, -48], fromDoor(door, 7), fromDoor(door, 1.21)]
     follow(p, route)
     assert.equal(p.y, 5.1)
@@ -331,32 +331,113 @@ test('The dining room exits onto the timber terrace and the street', () => {
   follow(p, path.reverse())
   assert.equal(p.y, 0)
 })
-test('Walk into a four-person room and turn left for the study hall from the lobby', () => {
-  for (const [model, path] of [
-    [
-      dormRoom,
-      [
-        [0, 1.85],
-        [0, -3.22],
-        [0, -4.1],
-        [1.11, -4.1],
-        [1.11, -6.42],
-      ],
-    ],
-    [
-      studyHall,
-      [
-        [-5.95, 1.47],
-        [0, 1.47],
-        [0, -1.08],
-        [0, -16.7],
-      ],
-    ],
-  ]) {
-    const p = { x: path[0][0], z: path[0][1] }
-    for (const [x, z] of [...path, ...path.reverse()]) {
-      move(p, x - p.x, z - p.z, model.boxes, model.radius)
-      assert.ok(Math.hypot(x - p.x, z - p.z) < 0.01)
-    }
+test('The lower passage connects the shop landing, both 1F doors and the Marujae stair gap', () => {
+  const p = at(...shopPoint(-9, -2), 0)
+  p.y = shopY
+  const path = [
+    shopPoint(-9, -2),
+    shopPoint(-13.5, -2),
+    shopPoint(-13.5, -7),
+    shopPoint(-13, -15),
+    fromDoor(dormDoors[3], 1.26),
+    fromDoor(dormDoors[3], 4),
+    [202, -48],
+    [211, -45],
+    [221, -40],
+    fromDoor(dormDoors[1], 1.21),
+    fromDoor(dormDoors[1], 6),
+    [211, -31],
+    [206, -18],
+  ]
+  follow(p, path)
+  assert.equal(p.y, 0)
+  follow(p, path.reverse())
+  assert.equal(p.y, shopY)
+})
+
+for (const dorm of dorms) {
+  test(
+    (dorm.areum ? 'Areumjae' : 'Marujae') +
+      ' walks up and down, enters all rooms on both sides, and leaves through each door',
+    () => {
+      const p = dormStart(dorm.areum ? 3 : 2)
+      function go(x, z) {
+        const exit = walkDorm(dorm, p, x - p.x, z - p.z)
+        assert.equal(exit, -1)
+        assert.ok(Math.hypot(p.x - x, p.z - z) < 0.002, JSON.stringify({ x, z, p }))
+      }
+      go(-1.1, 1.7)
+      go(-9.2, 1.7)
+      go(-9.2, -16.7)
+      assert.equal(dormName(p), '면학실')
+      go(-9.2, 1.7)
+      for (let f = 1; f <= 3; f++) {
+        go(-1.1, 1.7)
+        go(-1.1, -4.15)
+        assert.equal(dormName(p), '계단참')
+        go(1.1, -4.15)
+        go(1.1, 1.7)
+        assert.equal(p.f, f)
+        if (dorm.areum && f === 1) {
+          go(0, 1.7)
+          assert.equal(walkDorm(dorm, { ...p }, 0, 6.3), 0)
+        }
+        for (const x of [-21.1, -15.7, -10.3, -4.9, 4.9, 10.3, 15.7, 21.1]) {
+          go(x, 1.7)
+          for (const z of [-3.94, 7.34]) {
+            go(x, z)
+            assert.equal(dormName(p), '4인실')
+            go(x, 1.7)
+          }
+        }
+      }
+      for (let f = 2; f >= 0; f--) {
+        go(1.1, 1.7)
+        go(1.1, -4.1)
+        go(-1.1, -4.1)
+        go(-1.1, 1.7)
+        assert.equal(p.f, f)
+      }
+      if (!dorm.areum) assert.equal(walkDorm(dorm, { ...p }, -23, 0), 1)
+      assert.equal(walkDorm(dorm, p, 0, 6.4), dorm.areum ? 3 : 2)
+    },
+  )
+}
+
+test('The plaza and passage share horizontal coordinates without sharing obstacles or doors', () => {
+  assert.deepEqual(
+    dormDoors.filter((d) => d.y === 5.1).map((d) => d.name),
+    ['아름재'],
+  )
+  assert.deepEqual(
+    dormDoors
+      .filter((d) => d.y === 0)
+      .map((d) => d.name)
+      .sort(),
+    ['마루재', '아름재'],
+  )
+  const p = at(201, -48, 0)
+  for (const y of [0, 5.1]) {
+    p.y = y
+    to(p, 204, -48)
+    assert.equal(p.y, y)
+    to(p, 201, -48)
   }
+  assert.equal(blocked(196, -49, boxes[0], 0.31, 0), true)
+  assert.equal(blocked(196, -49, boxes[0], 0.31, 5.1), false)
+  assert.equal(blocked(201, -55, boxes[0], 0.31, 0), false)
+  assert.equal(blocked(201, -55, boxes[0], 0.31, 5.1), true)
+})
+test('The landing rail prevents switching flights halfway and all entry points are accessible', () => {
+  for (const [i] of dormDoors.entries()) {
+    const p = dormStart(i),
+      dorm = dorms[i === 0 || i === 3 ? 0 : 1]
+    assert.ok(!blocked(p.x, p.z, dorm.floors[p.f].boxes, 0.24))
+    assert.ok(['현관', '복도'].includes(dormName(p)))
+  }
+  const p = dormStart(2)
+  walkDorm(dorms[1], p, 0, -8)
+  walkDorm(dorms[1], p, 2, 0)
+  assert.ok(p.x < 0)
+  assert.equal(dormName(p), '계단')
 })

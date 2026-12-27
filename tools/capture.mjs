@@ -93,7 +93,7 @@ try {
       [30, 'shop-stairs'],
       [31, 'court-yard'],
       [32, 'areum-door'],
-      [33, 'maru-door'],
+      [33, 'maru-low'],
       [34, 'maru-front'],
       [35, 'bedroom'],
       [36, 'areum-room'],
@@ -103,6 +103,10 @@ try {
       [40, 'exit'],
       [41, 'gap'],
       [42, 'swings'],
+      [43, 'areum-low'],
+      [44, 'passage'],
+      [45, 'rear-shop'],
+      [46, 'upper-hall'],
       [6, 'library'],
       [7, 'classroom'],
       [8, 'stairs'],
@@ -144,23 +148,49 @@ try {
         assert.equal(await page.locator('#status').innerText(), start)
         await page.evaluate(() => window.drive('', 0))
       }
-      if (i >= 32 && i <= 34) {
+      if ([32, 33, 34, 43].includes(i)) {
         const drive = (key, n) => page.evaluate(([k, n]) => window.drive(k, n), [key, n])
-        const check = async (name) =>
-          assert.ok((await page.locator('#status').innerText()).includes(name), name)
-        if (i === 34) {
-          await drive('W', 19)
-          await check('복도')
-          await drive('A', 7)
-          await check('1층 면학실')
-          await drive('D', 7)
-          await drive('S', 14)
-          await check('마루재 현관')
+        const check = async (name) => {
+          const actual = await page.locator('#status').innerText()
+          assert.ok(actual.includes(name), actual + ' / ' + name)
+        }
+        // Cross the actual exterior threshold before testing the connected interior.
+        await drive('W', { 32: 13, 33: 11, 34: 6, 43: 11 }[i])
+        if (i === 33) {
+          await check('마루재 · 1층 복도')
+          await drive('S', 3)
+          await check('연결 통로')
         } else {
-          await drive('W', 25)
-          await check((i === 32 ? '아름재' : '마루재') + ' · 4인실 예시')
-          await drive('S', 13)
-          await check('윗광장')
+          await check(i === 32 ? '2층 현관' : '1층 현관')
+          if (i === 34) {
+            await shot('dorm-entry')
+            await drive('W', 11)
+            await check('1층 복도')
+            await drive('A', 18)
+            await drive('W', 8)
+            await check('1층 면학실')
+            await drive('S', 8)
+            await drive('D', 18)
+            await drive('W', 13)
+            await check('계단참')
+            await drive('D', 5)
+            // Turn around on the landing to show both flights in the reference shot.
+            await page.mouse.move(1080, 420)
+            await page.mouse.down()
+            await page.mouse.move(382, 508, { steps: 5 })
+            await drive('', 0)
+            await shot('dorm-landing')
+            await page.mouse.move(1080, 420, { steps: 5 })
+            await page.mouse.up()
+            await drive('S', 13)
+            await check('2층 복도')
+            await drive('A', 14)
+            await drive('W', 11)
+            await check('2층 4인실')
+          } else {
+            await drive('S', 4)
+            await check(i === 32 ? '윗광장' : '연결 통로')
+          }
         }
         await drive('', 0)
       }

@@ -11,8 +11,8 @@ export function grade(x, z) {
   return edge * down > 0 ? -edge * down : 0
 }
 const onDeck = (x, z) => x >= (z < -16.9 ? 145 : 145.9) && x <= 151 && z >= -24.1 && z <= -0.7
-export function groundY(x, z) {
-  const raised = approach(x, z)
+export function groundY(x, z, previousY) {
+  const raised = approach(x, z, previousY)
   if (onDeck(x, z)) return 0.067
   if (raised) return raised[0]
   if (z >= 12 && z <= 16.5 && Math.abs(x - 95) <= 5) return 0
@@ -21,8 +21,8 @@ export function groundY(x, z) {
   }
   return grade(x, z)
 }
-export function outdoorName(x, z) {
-  const raised = approach(x, z)
+export function outdoorName(x, z, previousY) {
+  const raised = approach(x, z, previousY)
   if (onDeck(x, z)) return '학생식당 출구 · 나무 데크'
   if (raised) return raised[1]
   if (x > 198 && x < 205 && z >= 19 && z < 23) return '마루재 보행 경사로 입구'

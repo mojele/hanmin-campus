@@ -38,8 +38,8 @@ import { environment, lighting } from './environment.js'
 import { architecture, lightWindows } from './architecture.js'
 import { interior } from './interiors.js'
 import { levels, sites, inside, blocked } from './site.js'
-import { makeInterior, interiorMap } from './dormRooms.js'
-import { move, localPoint } from './site.js'
+import { buildDorm, dormStart, walkDorm, dormName, interiorMap } from './dorm.js'
+import { localPoint } from './site.js'
 import { inShop, dormDoors, fromDoor } from './approach.js'
 import { groundY, outdoorName } from './terrain.js'
 import { walk, stairs } from './stairs.js'
@@ -138,27 +138,17 @@ const nav = document.createElement('div')
 nav.id = 'dormnav'
 document.body.append(nav)
 const visit = button(nav, '', () => enterDorm(doorIndex))
-const switchRooms = button(nav, '', () =>
-  enterDorm(doorIndex, tour.kind === 'study' ? 'room' : 'study', true),
-)
-const leave = button(nav, '밖으로', leaveDorm)
-function enterDorm(i, kind = i === 2 ? 'study' : 'room', direct = false) {
+function enterDorm(i, shortcut) {
   doorIndex = i
-  tour = interiors[kind] ??= makeInterior(kind)
-  const hall = kind === 'study'
-  const [x, z, a, p] = direct
-    ? hall
-      ? [0, -1.08, 0, -0.1]
-      : [0, -3.22, 0, -0.153]
-    : hall
-      ? [-5.95, 1.47, -Math.PI / 2, 0]
-      : [0, 1.85, 0, -0.04]
-  Object.assign(player, { x, z, a, p, y: 0, f: 0, core: null })
+  const areum = dormDoors[i].name === '아름재'
+  tour = interiors[areum] ??= buildDorm(areum)
+  Object.assign(player, dormStart(i, shortcut))
   dirty = true
 }
-function leaveDorm() {
-  const [x, z, a] = fromDoor(dormDoors[doorIndex], 2.5)
-  Object.assign(player, { x, z, a: a + Math.PI, p: 0, y: groundY(x, z) })
+function leaveDorm(i = doorIndex) {
+  const door = dormDoors[i]
+  const [x, z, a] = fromDoor(door, 2.5)
+  Object.assign(player, { x, z, a: a + Math.PI, p: 0, y: door.y, core: null, f: 0 })
   tour = null
   keys.clear()
   dirty = true
@@ -171,12 +161,10 @@ function nearDoor(p, max) {
 }
 function showDormNav() {
   if (!tour) doorIndex = walking ? nearDoor(player, 4.6) : -1
-  nav.hidden = doorIndex < 0
-  if (nav.hidden) return
-  visit.hidden = !!tour
-  switchRooms.hidden = leave.hidden = !tour
-  if (tour) switchRooms.textContent = tour.kind === 'study' ? '4인실 예시' : '면학실 예시'
-  else visit.textContent = dormDoors[doorIndex].name + ' 들어가기' + (doorIndex === 2 ? '' : ' · 위치 추정')
+  nav.hidden = !!tour || doorIndex < 0
+  if (!nav.hidden)
+    visit.textContent =
+      dormDoors[doorIndex].name + ' ' + (doorIndex === 0 ? '2층 · 임시 연결' : '1층') + ' 들어가기'
 }
 const pinnedSites = sites.filter((s) => s.pin)
 const pins = pinnedSites.map((s) => {
@@ -250,12 +238,15 @@ function show(map) {
     const pos = tour ? dormDoors[doorIndex] : walking ? player : orbit
     if (tour)
       box.lastChild.textContent =
-        '지도에는 들어온 출입구가 표시됩니다. 기숙사 내부는 공개 자료로 재구성한 예시입니다.'
+        '기숙사 배치 예시입니다. 주황색은 계단, 연두색은 출구입니다. 왼쪽 줄로 올라가고 오른쪽 줄로 내려갑니다.'
     if (indoorMap) {
       box.firstChild.width = 1600
       box.firstChild.height = 820
     }
-    drawMap(box.firstChild, pos.x, pos.z, pos.a, player.f, indoorMap)
+    if (tour) {
+      $('h2').textContent = dormDoors[doorIndex].name + ' ' + (player.f + 1) + '층 · 배치 예시'
+      interiorMap(box.firstChild, tour, player)
+    } else drawMap(box.firstChild, pos.x, pos.z, pos.a, player.f, indoorMap)
     if (indoorMap)
       box.lastChild.textContent = '주황색은 걸어서 이동할 수 있는 계단입니다. 숫자는 도면의 계단 번호입니다.'
     sites.forEach((s, i) =>
@@ -269,7 +260,7 @@ function show(map) {
     )
   } else {
     box.innerHTML =
-      '<dl><dt>조감도</dt><dd>드래그로 회전 · 휠로 확대 및 축소<br>오른쪽 드래그로 중심 이동</dd><dt>장소 이동</dt><dd>장소 이름이나 왼쪽 아래 지도 선택</dd><dt>걷기</dt><dd>W A S D 또는 방향키로 이동<br>드래그로 시선 조절 · Shift로 달리기</dd><dt>층 이동</dt><dd>계단을 따라 걸어 올라가고 계단참에서 돌아서세요. M 지도에서 주황색 표시를 찾을 수 있습니다.<br>1~4 키 또는 층 버튼으로 중앙 복도로 바로 이동</dd><dt>단축키</dt><dd>M 지도 · R 시점 초기화<br>Esc 조감도로 복귀</dd><dt>터치</dt><dd>한 손가락으로 회전 · 두 손가락으로 확대 및 축소 · 화살표로 걷기</dd></dl><p>도면과 공개 사진을 바탕으로 재구성한 탐방용 모델입니다. 공간 이름은 도면 기준이며 가구와 마감은 영상에 따라 근사했습니다. 마루재는 계단과 보행 경사로로, 매점은 HANMIN 화단 왼쪽 아름재 쪽 길로 들어가세요. 기숙사 문 가까이 걸어가면 실내로 이동합니다. 마루재 현관에서 왼쪽으로 돌면 면학실입니다. 양쪽 윗문 위치는 추정이며 호실과 아름재 면학실은 실제 층별 배치가 확인되지 않아 예시로 연결했습니다.</p>'
+      '<dl><dt>조감도</dt><dd>드래그로 회전 · 휠로 확대 및 축소<br>오른쪽 드래그로 중심 이동</dd><dt>장소 이동</dt><dd>장소 이름이나 왼쪽 아래 지도 선택</dd><dt>걷기</dt><dd>W A S D 또는 방향키로 이동<br>드래그로 시선 조절 · Shift로 달리기</dd><dt>층 이동</dt><dd>계단을 따라 걸어 올라가고 계단참에서 돌아서세요. M 지도에서 주황색 표시를 찾을 수 있습니다.<br>1~4 키 또는 층 버튼으로 중앙 복도로 바로 이동</dd><dt>단축키</dt><dd>M 지도 · R 시점 초기화<br>Esc 조감도로 복귀</dd><dt>터치</dt><dd>한 손가락으로 회전 · 두 손가락으로 확대 및 축소 · 화살표로 걷기</dd></dl><p>도면과 공개 사진을 바탕으로 재구성한 탐방용 모델입니다. 공간 이름은 도면 기준이며 가구와 마감은 영상에 따라 근사했습니다. 마루재는 계단과 보행 경사로로, 매점은 HANMIN 화단 왼쪽 아름재 쪽 길로 들어가세요. 기숙사 문 가까이 걸어가면 실내로 이동합니다. 마루재 현관에서 왼쪽으로 돌면 면학실입니다. 계단 왼쪽 줄로 올라가 계단참에서 오른쪽으로 돌아 2~4층 호실을 둘러보세요. 같은 계단 오른쪽 줄로 내려갑니다. 윗광장 아래 통로에서 양쪽 1층으로 들어가며 윗광장에서는 아름재 2층으로 임시 연결됩니다. 계단 위치와 세부 배치는 예시입니다.</p>'
   }
   modal.showModal()
   modal.scrollTop = 0
@@ -313,13 +304,13 @@ function go(i) {
     z,
     a,
     f,
-    y: f ? levels[f] : groundY(x, z),
+    y: f ? levels[f] : (sites[i].height ?? groundY(x, z)),
     core: null,
     p: p ?? (i === 7 ? -0.12 : 0),
   })
   tour = null
   setMode(true)
-  if (sites[i].tour) enterDorm(...sites[i].tour, true)
+  if (sites[i].tour) enterDorm(...sites[i].tour)
 }
 $('#walk').onclick = () => {
   if (!walking) setMode(true)
@@ -431,11 +422,8 @@ function tick(dt) {
   const dx = (right * c - forward * s) * d,
     dz = (-right * s - forward * c) * d
   if (tour) {
-    move(player, dx, dz, tour.boxes, tour.radius)
-    // Leave a full movement substep between the trigger and the solid door.
-    const atExit =
-      tour.kind === 'study' ? player.z > 0 && player.x < -6.3 : player.z > 2 && Math.abs(player.x) < 1.15
-    if (atExit) leaveDorm()
+    const exit = walkDorm(tour, player, dx, dz)
+    if (exit >= 0) leaveDorm(exit)
   } else {
     walk(player, dx, dz, boxes)
     const i = nearDoor(player, 1.39)
@@ -478,13 +466,10 @@ function render() {
     const name = tour
       ? dormDoors[doorIndex].name +
         ' · ' +
-        (z > 0
-          ? '복도 예시'
-          : tour.kind === 'room'
-            ? '4인실 예시'
-            : doorIndex === 0
-              ? '면학실 예시'
-              : '1층 면학실')
+        (player.core ? player.core.lower + 1 + '↔' + (player.core.lower + 2) : f + 1) +
+        '층 ' +
+        dormName(player) +
+        ' · 배치 예시'
       : indoor
         ? player.core
           ? (typeof player.core.id === 'number' ? '계단실 ' + player.core.id : player.core.id) +
@@ -495,8 +480,8 @@ function render() {
             '층' +
             (player.core.t === 0.5 && player.core.id !== '규장각' ? ' · 계단참' : '')
           : '교사동 · ' + (f + 1) + '층'
-        : outdoorName(x, z)
-          ? outdoorName(x, z)
+        : outdoorName(x, z, player.y)
+          ? outdoorName(x, z, player.y)
           : x > 155 && z < 13
             ? '기숙사 앞'
             : x > 140 && z > 20
@@ -539,7 +524,9 @@ function render() {
   $('#status').hidden = !walking
   bounce.position.copy(camera.position)
   bounce.position.y += 1.12
-  const shopping = walking && inShop(player.x, player.z)
+  const shopping =
+    walking &&
+    (inShop(player.x, player.z) || outdoorName(player.x, player.z, player.y) === '기숙사 연결 통로')
   bounce.intensity = indoor || shopping ? 3.2 : 0
   fill.intensity = indoor || shopping ? 1.13 : 0
   camera.updateProjectionMatrix()
@@ -549,6 +536,9 @@ function render() {
   const v = walking ? player : orbit
   showDormNav()
   if (tour) {
+    tour.floors.forEach(({ root }, i) => {
+      root.visible = player.core ? i === player.core.lower || i === player.core.lower + 1 : i === player.f
+    })
     interiorMap(mini, tour, player)
     tour.fill.position.copy(camera.position)
     tour.fill.position.y += 0.57
@@ -565,9 +555,10 @@ function loop(t) {
 }
 for (const {
   name,
+  height,
   start: [x, z, , f],
 } of sites)
-  if (blocked(x, z, boxes[f])) console.warn('이동 지점 겹침', name)
+  if (blocked(x, z, boxes[f], 0.31, height ?? groundY(x, z))) console.warn('이동 지점 겹침', name)
 render()
 $('#loading').remove()
 requestAnimationFrame(loop)

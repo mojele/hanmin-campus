@@ -284,11 +284,10 @@ function basketball(b, boxes) {
   const { x, z, w, d } = court
   const map = texture(1800, 1020, (c, W, H) => {
     c.scale(60, 60)
-    c.fillStyle = '#6ea56a'
+    c.fillStyle = '#398bc8'
     c.fillRect(0, 0, w, d)
     c.strokeStyle = '#fbfff4'
     c.lineWidth = 0.067
-    c.fillStyle = '#53a7d3'
     for (let j = 0; j < 2; j++) {
       c.beginPath()
       c.moveTo(1, 1.9)
@@ -321,8 +320,8 @@ function basketball(b, boxes) {
   })
   b.flat(x, 0.045, z, w, d, material(map))
   for (const k of [-1, 1]) {
-    b.box(x, 0.061, z + (k * d) / 2, w, 0.122, 0.122, 0x38674c)
-    b.box(x + (k * w) / 2, 0.061, z, 0.128, 0.122, d, 0x38674c)
+    b.box(x, 0.061, z + (k * d) / 2, w, 0.122, 0.122, 0x265b90)
+    b.box(x + (k * w) / 2, 0.061, z, 0.128, 0.122, d, 0x265b90)
   }
   const steel = 0x196261,
     pad = 0x2364a0

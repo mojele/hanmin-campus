@@ -27,19 +27,24 @@ export const shopPoint = (u, v) => [186 + 0.6 * u - 0.8 * v, -29 + 0.8 * u + 0.6
 export function shopUV(x, z) {
   return [0.6 * (x - 186) + 0.8 * (z + 29), -0.8 * (x - 186) + 0.6 * (z + 29)]
 }
+// Back wall meets the stair landing and follows the inside curb at its east end.
+const [cu, cv] = shopUV(171, -34.4)
+export const shopRear = (u) => (u <= 3.9 ? -14.2 : cv - Math.sqrt((31 - driveWidth / 2) ** 2 - (u - cu) ** 2))
+export const rearEdge = [-7, 3.9, 4.7, 5.5, 6.3, 7].map((u) => [u, shopRear(u)])
 export function inShop(x, z) {
   const [u, v] = shopUV(x, z)
-  return Math.abs(u) <= 7 && v <= 0 && v >= -9.5
+  return Math.abs(u) <= 7 && v <= 0 && v >= shopRear(u)
 }
 export function backHeight(v) {
   const t = Math.min(9.2, Math.max(0, -5 - v))
   return shopY + 0.15 * (Math.min(13, t / 0.3) + Math.max(0, (t - 5.3) / 0.3))
 }
-// Door centres approximate the two sides indicated from the courtyard.
+// Only Areumjae connects to the upper terrace. Floor 2 is provisional.
 export const dormDoors = [
   { name: '아름재', x: 216, z: -67.05, a: Math.atan2(3, 59), y: 5.1 },
-  { name: '마루재', x: 230, z: -36.65, a: -halfPi - 0.84, y: 5.1 },
+  { name: '마루재', x: 225, z: -32.18, a: -halfPi - 0.84, y: 0 },
   { name: '마루재', x: 205, z: -4.75, a: -halfPi, y: landing },
+  { name: '아름재', x: 189.25, z: -53.99, a: Math.atan2(40, 32), y: 0 },
 ]
 export const fromDoor = ({ x, z, a }, v) => [x + Math.sin(a) * v, z + Math.cos(a) * v, a, 0]
 // The lower lip aligns with the staircase and both curved driveway edges.
@@ -65,14 +70,15 @@ export function inPlaza(x, z) {
   }
   return hit
 }
-export function approach(x, z) {
+export function approach(x, z, previousY = 5.1) {
   if (x < 150 || x > 246 || z > 24 || z < -70) return null
-  if (inPlaza(x, z)) return [5.1, '기숙사 윗광장']
+  if (inPlaza(x, z)) return previousY > 3 ? [5.1, '기숙사 윗광장'] : [0, '기숙사 연결 통로']
   const [u, v] = shopUV(x, z)
-  if (Math.abs(u) <= 7 && v >= -9.5 && v <= 5.2) {
+  if (Math.abs(u) <= 7 && v >= shopRear(u) && v <= 5.2) {
     if (v <= 0) return [shopY, '매점']
     return [shopY * Math.min(1, (5.2 - v) / 2.6), '매점 앞 석단']
   }
+  if (u >= -13.4 && u < -11 && v >= -5 && v <= -0.7) return [(u + 13.4) * 0.5, '아름재 쪽 통로']
   if (u >= -11 && u < -7 && v >= -5 && v <= 13)
     return [shopY * Math.min(1, (13 - v) / 13), '아름재 쪽 매점 입구']
   if (u >= -11 && u <= -7 && v >= -14.2 && v < -5) return [backHeight(v), '매점 옆 계단']

@@ -1,4 +1,4 @@
-import { plaza, dormDoors, onDrive, arcLength, shopPoint, shopAngle } from './approach.js'
+import { rearEdge, plaza, dormDoors, onDrive, arcLength, shopPoint, shopAngle } from './approach.js'
 import { blocks, paths, residences, seeded } from './site.js'
 import { stairs, point } from './stairs.js'
 import { footprints } from './structure.js'
@@ -76,12 +76,49 @@ export function drawMap(canvas, x, z, a, f, indoor) {
       3,
       '#cf914e',
     )
+    c.setLineDash([1.7, 1.25])
+    path(
+      [
+        [195, -7],
+        [205, -16],
+        [211, -31],
+        [221, -40],
+        [211, -45],
+        [202, -48],
+        [192, -51],
+        shopPoint(-13.5, -7),
+        shopPoint(-13.5, -2),
+        shopPoint(-9, -2),
+      ],
+      1.55,
+      '#436688',
+    )
+    path(
+      [
+        [221, -40],
+        [225, -32],
+      ],
+      1.55,
+      '#436688',
+    )
+    path(
+      [
+        [192, -51],
+        [189, -54],
+      ],
+      1.55,
+      '#436688',
+    )
+    c.setLineDash([])
     for (const { x, z } of dormDoors) rect(x - 1.65, z - 1.65, 3.3, 3.3, '#b06938')
     path([shopPoint(-9, 18), shopPoint(-9, -16), [200, -39]], 3.8, '#c88654')
     c.save()
     c.translate(...shopPoint(0, 0))
     c.rotate(-shopAngle)
-    rect(-7, -9.5, 14, 9.5, '#256390')
+    c.fillStyle = '#256390'
+    c.beginPath()
+    for (const p of [[-7, 0], ...rearEdge, [7, 0]]) c.lineTo(...p)
+    c.fill()
     rect(-7, -3, 2, 2, '#ffe4a6')
     rect(-4, 10.5, 13.5, 9, '#789647')
     c.restore()
@@ -95,12 +132,13 @@ export function drawMap(canvas, x, z, a, f, indoor) {
     rect(45, 16.5, 90, 56.5, '#5289c8')
     rect(45, 13, 90, 3.4, '#a79b88')
     rect(90, 12, 10, 6, '#545f6d')
-    rect(151, 7.5, 30, 17, '#6ba470')
+    rect(151, 7.5, 30, 17, '#398bc8')
     for (const u of [152, 174]) {
       c.beginPath()
       c.arc(u + 3, 16, 4, 0, 2 * pi)
-      c.fillStyle = '#56a5d1'
-      c.fill()
+      c.strokeStyle = 'white'
+      c.lineWidth = 0.61
+      c.stroke()
     }
     c.strokeStyle = 'white'
     c.lineWidth = 0.64

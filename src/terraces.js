@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { frame, label, PI, texture, material } from './kit.js'
 import { guard } from './maru.js'
-import { plaza, dormDoors } from './approach.js'
+import { plaza, dormDoors, inPlaza } from './approach.js'
 import { seeded } from './site.js'
-import { glass } from './finishes.js'
+import { glass, lit, tile } from './finishes.js'
 
 const timber = [0xa46942, 0xab7650, 0xb5794b, 0x9b623e],
   metal = 0x51585a,
@@ -99,10 +99,11 @@ function swing(b, boxes, x, z) {
 
 export function courtyard(b, boxes, windows) {
   const g = new T.ExtrudeGeometry(new T.Shape(plaza.map(([x, z]) => new T.Vector2(x, -z))), {
-    depth: 5.1,
+    depth: 0.36,
     bevelEnabled: false,
   })
   g.rotateX(-PI / 2)
+  g.translate(0, 4.74, 0)
   const paving = texture(512, 512, (c) => {
     const r = seeded(27)
     for (let i = 0; i < 8; i++)
@@ -118,23 +119,27 @@ export function courtyard(b, boxes, windows) {
   const base = new T.Mesh(g, [material(paving), new T.MeshLambertMaterial({ color: 0xc4bfb3 })])
   base.castShadow = base.receiveShadow = true
   b.root.add(base)
+  const deckStart = boxes.length
   for (const i of [1, 3, 5, 8]) {
     const [x, z] = plaza[i],
       [X, Z] = plaza[(i + 1) % plaza.length]
     guard(b, boxes, [x, 5.1, z], [X, 5.1, Z])
   }
-  for (const { name, x, z, a } of dormDoors.slice(0, 2)) {
+  for (const box of boxes.slice(deckStart)) box.minY = 4
+  for (const [i, { name, x, z, a, y }] of dormDoors.entries()) {
+    if (i === 2) continue
     const m = frame(b, x, z, a)
-    m.box(0, 1.54 + 5.1, 0.31, 5.26, 3.08, 0.49, 0xd4c7b5)
-    m.face(0, 6.4, 0.575, 4.6, 2.6, windows)
-    for (let j = -2; j <= 2; j++) m.box(j * 1.14, 6.4, 0.616, 0.074, 2.6, 0.11, metal)
-    for (let y of [5.16, 7.38, 7.77]) m.box(0, y, 0.616, 4.65, 0.065, 0.11, metal)
-    for (let s of [-1, 1]) m.box(s * 0.172, 6.18, 0.72, 0.047, 0.61, 0.058, trim)
-    m.box(0, 8.08, 1.03, 5.62, 0.39, 2.24, trim)
-    m.face(0, 8.08, 2.16, 1.62, 0.34, label(name, null, '#443930', 4))
-    boxes.push([...m.xy(0, 0.31), 5.26, 0.61, a])
+    m.box(0, 1.54 + y, 0.31, 5.26, 3.08, 0.49, 0xd4c7b5)
+    m.face(0, y + 1.3, 0.575, 4.6, 2.6, windows)
+    for (let j = -2; j <= 2; j++) m.box(j * 1.14, y + 1.3, 0.616, 0.074, 2.6, 0.11, metal)
+    for (let h of [0.06, 2.28, 2.67]) m.box(0, h + y, 0.616, 4.65, 0.065, 0.11, metal)
+    for (let s of [-1, 1]) m.box(s * 0.172, y + 1.08, 0.72, 0.047, 0.61, 0.058, trim)
+    m.box(0, y + 2.98, 1.03, 5.62, 0.39, 2.24, trim)
+    m.face(0, y + 2.98, 2.16, 1.62, 0.34, label(name, null, '#443930', 4))
+    boxes.push(Object.assign([...m.xy(0, 0.31), 5.26, 0.61, a], { minY: y - 0.3, maxY: y + 3 }))
   }
-  // Keep the space between the doors clear. Planting is confined to the stair side.
+  // Planting is confined to the stair side.
+  const treeStart = boxes.length
   for (const x of [197, 201]) swing(b, boxes, x, -55)
   for (const [x, z] of [
     [194, -54],
@@ -159,5 +164,39 @@ export function courtyard(b, boxes, windows) {
       )
     b.ao(x, z, 6, 6, 5.116)
     boxes.push([x, z, 1.68, 1.68])
+  }
+  for (const box of boxes.slice(treeStart)) box.minY = 4
+  b.flat(211, -0.012, -47, 55, 42, tile)
+  for (const [x, z] of [
+    [196, -49],
+    [199, -58],
+    [207, -41],
+    [207, -59],
+    [217, -31],
+    [216, -50],
+    [226, -47],
+    [226, -58],
+    [234, -52],
+  ]) {
+    b.box(x, 2.38, z, 0.69, 4.76, 0.69, 0xdedacf)
+    b.box(x, 0.32, z, 0.73, 0.64, 0.73, 0x858382)
+    b.box(x, 4.55, z, 1.1, 0.4, 1.1, trim)
+    b.ao(x, z, 3.5, 3.5, 0.012)
+    boxes.push(Object.assign([x, z, 0.72, 0.72], { maxY: 4.5 }))
+  }
+  for (let x = 194; x < 237; x += 6)
+    for (let z = -61; z < -29; z += 6) {
+      if (!inPlaza(x, z) || !inPlaza(x - 1, z + 1)) continue
+      b.box(x, 4.66, z, 1.36, 0.15, 0.34, metal)
+      b.box(x, 4.57, z, 1.29, 0.03, 0.29, lit)
+    }
+  for (const [x, z, a] of [
+    [211, -33, -0.45],
+    [192, -46, -0.93],
+  ]) {
+    const m = frame(b, x, z, a)
+    m.face(0, 3.65, 0, 4.1, 0.52, label('← 아름재 1층     마루재 1층 →', '#294960', '#ffffff', 8))
+    m.box(0, 3.65, -0.04, 4.12, 0.54, 0.06, metal)
+    for (const u of [-1.52, 1.52]) m.box(u, 4.33, 0, 0.035, 0.86, 0.035, metal)
   }
 }
