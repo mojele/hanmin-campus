@@ -6,17 +6,18 @@ export const landing = 1.65,
 const halfPi = Math.PI / 2
 const first = Math.asin(12 / 31),
   bend = 31 * (halfPi - first)
-export const driveLength = bend + 17,
+export const arcLength = bend
+export const driveLength = bend + 12.6,
   driveWidth = 4.6
 export function onDrive(s, offset = 0) {
   const a = first + Math.min(s, bend) / 31
-  return [171 + (31 + offset) * Math.sin(a), -30 + (31 + offset) * Math.cos(a) - Math.max(0, s - bend)]
+  return [171 + (31 + offset) * Math.sin(a), -34.4 + (31 + offset) * Math.cos(a) - Math.max(0, s - bend)]
 }
-export const driveLevel = (s) => 5.1 * Math.min(1, Math.max(0, s / (driveLength - 13)))
+export const driveLevel = (s) => 5.1 * Math.min(1, Math.max(0, s / bend))
 function station(x, z) {
-  if (z < -47 || z > 1 || x < 181 || x > 204.31) return null
-  const distance = z < -30 ? x - 171 : Math.hypot(x - 171, z + 30)
-  const s = z < -30 ? bend - z - 30 : 31 * (Math.atan2(x - 171, z + 30) - first)
+  if (z < -34.4 || z > 1 || x < 181 || x > 204.31) return null
+  const distance = Math.hypot(x - 171, z + 34.4)
+  const s = 31 * (Math.atan2(x - 171, z + 34.4) - first)
   if (s >= -1e-6 && Math.abs(distance - 31) <= driveWidth / 2) return s
   return null
 }
@@ -34,8 +35,39 @@ export function backHeight(v) {
   const t = Math.min(9.2, Math.max(0, -5 - v))
   return shopY + 0.15 * (Math.min(13, t / 0.3) + Math.max(0, (t - 5.3) / 0.3))
 }
+// Door centres approximate the two sides indicated from the courtyard.
+export const dormDoors = [
+  { name: '아름재', x: 216, z: -67.05, a: Math.atan2(3, 59), y: 5.1 },
+  { name: '마루재', x: 230, z: -36.65, a: -halfPi - 0.84, y: 5.1 },
+  { name: '마루재', x: 205, z: -4.75, a: -halfPi, y: landing },
+]
+export const fromDoor = ({ x, z, a }, v) => [x + Math.sin(a) * v, z + Math.cos(a) * v, a, 0]
+// The lower lip aligns with the staircase and both curved driveway edges.
+export const plaza = [
+  shopPoint(-11, -14.2),
+  shopPoint(-7, -14.2),
+  [199.7, -34.4],
+  [204.3, -34.4],
+  [220, -27.1],
+  [238, -42],
+  [238, -68.3],
+  [198, -66.3],
+  [186.6, -49.44],
+]
+export function inPlaza(x, z) {
+  if (z > -27.09 || z < -68.4 || x < 186 || x > 238) return false
+  if (Math.abs(z + 34.4) < 0.00001 && x >= 199.7 && x <= 204.3) return true
+  let hit = false
+  for (let i = 0, j = plaza.length - 1; i < plaza.length; j = i++) {
+    const [a, b] = plaza[i],
+      [c, d] = plaza[j]
+    if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) hit = !hit
+  }
+  return hit
+}
 export function approach(x, z) {
-  if (x < 150 || x > 208 || z > 24 || z < -53) return null
+  if (x < 150 || x > 246 || z > 24 || z < -70) return null
+  if (inPlaza(x, z)) return [5.1, '기숙사 윗광장']
   const [u, v] = shopUV(x, z)
   if (Math.abs(u) <= 7 && v >= -9.5 && v <= 5.2) {
     if (v <= 0) return [shopY, '매점']
@@ -44,7 +76,7 @@ export function approach(x, z) {
   if (u >= -11 && u < -7 && v >= -5 && v <= 13)
     return [shopY * Math.min(1, (13 - v) / 13), '아름재 쪽 매점 입구']
   if (u >= -11 && u <= -7 && v >= -14.2 && v < -5) return [backHeight(v), '매점 옆 계단']
-  if (u >= -11 && v >= -19 && v < -14.2 && x <= 199.7) return [5.1, '기숙사 위쪽 길']
+
   if (x >= 197 && x <= 205.1) {
     if (z >= -8.5 && z <= -1) {
       if (x < 197 + run) return [(landing * (x - 197)) / run, '마루재 계단']
@@ -55,6 +87,6 @@ export function approach(x, z) {
   }
   const s = station(x, z)
   if (s !== null) return [driveLevel(s), '기숙사 곡선 경사로']
-  if (x >= 199.7 && x <= 204.3 && z >= -52 && z < -47) return [5.1, '경사로 상부']
+
   return null
 }

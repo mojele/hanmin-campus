@@ -163,7 +163,7 @@ export function environment(scene, colliders) {
     pavers = paving('walk'),
     asphalt = paving('road')
   for (const [x, z, w, d] of panels([108, 0, 342, 204], cut)) b.flat(x, -0.04, z, w, d, 0x91b95c)
-  for (const [x, z, w, d] of panels([95, -9, 227, 127], cut)) b.flat(x, -0.029, z, w, d, pavers)
+  for (const [x, z, w, d] of panels([101, -9, 239, 127], cut)) b.flat(x, -0.029, z, w, d, pavers)
   for (const [x, z, w, d] of panels([122, 46, 177, 67], cut)) b.flat(x, -0.022, z, w, d, pavers)
   for (const path of paths) {
     for (let j = 0; j < path.length; j++) {
@@ -266,11 +266,7 @@ export function environment(scene, colliders) {
     for (let j = 0; j < Math.round(w / 1.2); j++)
       b.add('ball', x - w / 2 + 0.6 + j * 1.2, 0.61, z + d / 2, 1.7, 1.33, 1.5, pick(green))
   }
-  for (let j = 0; j < 6; j++) tree(150 + rand() * 5, -9 - rand() * 10, 4 + rand() * 3)
-  for (let i = 0; i < 22; i++) {
-    const a = (i / 22) * PI * 2
-    tree(224 + 16 * Math.sin(a), -47 + 10 * Math.cos(a), 4.5 + rand() * 3, i % 5 === 0)
-  }
+
   for (let x of [80]) {
     for (let i = -3; i <= 3; i++) b.post(x + i * 2, 1.4, 78.7, 0.1, 2.8, 0x624a39)
     for (let j = 0; j < 28; j++) b.box(x - 6.6 + j * 0.49, 2.9, 78.7, 0.3, 0.24, 3.3, 0xa55b38)

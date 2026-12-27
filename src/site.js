@@ -1,4 +1,4 @@
-import { shopAngle, shopPoint } from './approach.js'
+import { shopAngle, shopPoint, dormDoors, fromDoor } from './approach.js'
 // Metres. X to the right on the rotated site plan, +Z toward the field.
 // X=0 and Z=0 are the left edge and front of the classroom building.
 export const levels = [0, 4.2, 7.8, 11.4, 15]
@@ -42,7 +42,7 @@ export const sites = [
   { name: '중앙 단상', icon: 'Footprints', start: [95, 14.89, Math.PI, 0, -0.17] },
   { name: '트랙', icon: 'Goal', start: [111.62, 18.69, 1.26, 0, -0.06] },
   { name: '마루재 계단', icon: 'Footprints', start: [191.1, -1.34, -1.28, 0, 0.12] },
-  { name: '곡선 경사로', icon: 'Footprints', start: [181.1, -0.58, -1.09, 0, 0.08] },
+  { name: '곡선 경사로', icon: 'Footprints', start: [181.1, -4.98, -1.09, 0, 0.08] },
   { name: '보행 경사로', icon: 'Footprints', start: [202.02, 20.25, 0, 0, 0.02] },
   {
     name: '매점 입구',
@@ -56,6 +56,18 @@ export const sites = [
   },
   { name: '아름재 쪽 길', icon: 'Footprints', start: [...shopPoint(-7.22, 13.8), shopAngle - 0.23, 0, 0.07] },
   { name: '매점 옆 계단', icon: 'Footprints', start: [...shopPoint(-9, 1.97), shopAngle, 0, 0.23] },
+  { name: '기숙사 윗광장', icon: 'Footprints', start: [203, -44, -1.17, 0, -0.035] },
+  { name: '아름재 입구', icon: 'DoorOpen', start: fromDoor(dormDoors[0], 7) },
+  { name: '마루재 윗문', icon: 'DoorOpen', start: fromDoor(dormDoors[1], 7) },
+  { name: '마루재 현관', icon: 'DoorOpen', start: fromDoor(dormDoors[2], 4) },
+  { name: '마루재 호실', icon: 'BedDouble', start: fromDoor(dormDoors[1], 3), tour: [1, 'room'] },
+  { name: '아름재 호실', icon: 'BedDouble', start: fromDoor(dormDoors[0], 3), tour: [0, 'room'] },
+  { name: '마루재 면학실', icon: 'School', start: fromDoor(dormDoors[2], 3), tour: [2, 'study'] },
+  { name: '아름재 면학실', icon: 'School', start: fromDoor(dormDoors[0], 3), tour: [0, 'study'] },
+  { name: '식당 옆 데크', icon: 'Footprints', start: [154.6, -10.96, 1.24, 0, -0.09] },
+  { name: '식당 출구', icon: 'DoorOpen', start: [141, -22.94, -Math.PI / 2, 0, -0.08] },
+  { name: '계단 옆 통로', icon: 'Footprints', start: [194, -7.1, -0.76, 0, 0] },
+  { name: '흔들의자', icon: 'Footprints', start: [196, -48.5, -0.38, 0, -0.1] },
 ]
 export { inBuilding as inside } from './structure.js'
 export const paths = [
@@ -91,13 +103,13 @@ export function blocked(x, z, boxes, r = 0.31) {
     return Math.abs(u) < box[2] / 2 + r && Math.abs(v) < box[3] / 2 + r
   })
 }
-export function move(player, dx, dz, boxes) {
+export function move(player, dx, dz, boxes, radius = 0.31) {
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
   for (let i = 0; i < steps; i++) {
     const x = player.x + dx / steps,
       z = player.z + dz / steps
-    if (!blocked(x, player.z, boxes)) player.x = x
-    if (!blocked(player.x, z, boxes)) player.z = z
+    if (!blocked(x, player.z, boxes, radius)) player.x = x
+    if (!blocked(player.x, z, boxes, radius)) player.z = z
   }
 }
 export function seeded(seed) {

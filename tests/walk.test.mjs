@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Group } from 'three'
 import { stairs, walk, point, hallHeight } from '../src/stairs.js'
-import { blocked, levels, sites } from '../src/site.js'
+import { blocked, levels, sites, move } from '../src/site.js'
 
 // Generate the same colliders as the browser. Only texture painting needs a DOM.
 const paint = new Proxy({}, { get: () => () => paint })
@@ -15,6 +15,9 @@ const boxes = [[], [], [], []]
 environment(scene, boxes[0])
 architecture(scene, boxes, boxes[0])
 boxes.forEach((list, f) => interior(scene, f, list))
+const { makeInterior } = await import('../src/dormRooms.js')
+const dormRoom = makeInterior('room'),
+  studyHall = makeInterior('study')
 delete globalThis.document
 const at = (x, z, f) => ({ x, z, f, y: levels[f] })
 function to(p, x, z) {
@@ -198,7 +201,7 @@ test('All camera spawns and generated vertices are finite', () => {
     assert.ok(Number.isFinite((o.isInstancedMesh ? o : o.geometry).boundingSphere.radius))
   })
 })
-import { shopPoint, shopY, landing, onDrive, driveLength } from '../src/approach.js'
+import { shopPoint, shopY, landing, onDrive, driveLength, dormDoors, fromDoor } from '../src/approach.js'
 function follow(p, points) {
   for (const [x, z] of points) {
     const ox = p.x,
@@ -290,4 +293,70 @@ test('Railings block shortcuts off both ramps and the shop window is solid', () 
   ;[s.x, s.z] = shopPoint(4, -1)
   walk(s, -2.4, 1.8, boxes)
   assert.ok(s.z < shopPoint(4, 0)[1])
+})
+
+test('The courtyard connects both dorm entrances to the stair landing', () => {
+  const p = at(...shopPoint(-9, -2), 0)
+  p.y = shopY
+  follow(p, [shopPoint(-9, -16), [202, -45]])
+  for (const door of dormDoors.slice(0, 2)) {
+    const route = [[211, -48], fromDoor(door, 7), fromDoor(door, 1.21)]
+    follow(p, route)
+    assert.equal(p.y, 5.1)
+    follow(p, route.reverse())
+  }
+})
+test('The lower passage stays level between the stairs and the curved ramp', () => {
+  const p = at(194, -6, 0)
+  const path = [
+    [194, -6],
+    [196.1, -9.3],
+    [202, -11],
+    [205, -16],
+    [206, -18],
+  ]
+  follow(p, path)
+  follow(p, path.reverse())
+  assert.equal(p.y, 0)
+})
+test('The dining room exits onto the timber terrace and the street', () => {
+  const p = at(141, -22.94, 0)
+  const path = [
+    [141, -22.94],
+    [147, -22.55],
+    [147, -10.9],
+    [154, -10.9],
+  ]
+  follow(p, path)
+  follow(p, path.reverse())
+  assert.equal(p.y, 0)
+})
+test('Walk into a four-person room and turn left for the study hall from the lobby', () => {
+  for (const [model, path] of [
+    [
+      dormRoom,
+      [
+        [0, 1.85],
+        [0, -3.22],
+        [0, -4.1],
+        [1.11, -4.1],
+        [1.11, -6.42],
+      ],
+    ],
+    [
+      studyHall,
+      [
+        [-5.95, 1.47],
+        [0, 1.47],
+        [0, -1.08],
+        [0, -16.7],
+      ],
+    ],
+  ]) {
+    const p = { x: path[0][0], z: path[0][1] }
+    for (const [x, z] of [...path, ...path.reverse()]) {
+      move(p, x - p.x, z - p.z, model.boxes, model.radius)
+      assert.ok(Math.hypot(x - p.x, z - p.z) < 0.01)
+    }
+  }
 })

@@ -91,6 +91,18 @@ try {
       [28, 'snacks'],
       [29, 'areum'],
       [30, 'shop-stairs'],
+      [31, 'court-yard'],
+      [32, 'areum-door'],
+      [33, 'maru-door'],
+      [34, 'maru-front'],
+      [35, 'bedroom'],
+      [36, 'areum-room'],
+      [37, 'study'],
+      [38, 'areum-study'],
+      [39, 'deck'],
+      [40, 'exit'],
+      [41, 'gap'],
+      [42, 'swings'],
       [6, 'library'],
       [7, 'classroom'],
       [8, 'stairs'],
@@ -131,6 +143,26 @@ try {
         await page.evaluate((n) => window.drive('S', n), n)
         assert.equal(await page.locator('#status').innerText(), start)
         await page.evaluate(() => window.drive('', 0))
+      }
+      if (i >= 32 && i <= 34) {
+        const drive = (key, n) => page.evaluate(([k, n]) => window.drive(k, n), [key, n])
+        const check = async (name) =>
+          assert.ok((await page.locator('#status').innerText()).includes(name), name)
+        if (i === 34) {
+          await drive('W', 19)
+          await check('복도')
+          await drive('A', 7)
+          await check('1층 면학실')
+          await drive('D', 7)
+          await drive('S', 14)
+          await check('마루재 현관')
+        } else {
+          await drive('W', 25)
+          await check((i === 32 ? '아름재' : '마루재') + ' · 4인실 예시')
+          await drive('S', 13)
+          await check('윗광장')
+        }
+        await drive('', 0)
       }
       if (i === 22) {
         // From the podium walk forward to the central landing, then take the west flight.

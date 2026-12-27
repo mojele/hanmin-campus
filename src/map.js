@@ -1,4 +1,4 @@
-import { onDrive, driveLength, shopPoint, shopAngle } from './approach.js'
+import { plaza, dormDoors, onDrive, arcLength, shopPoint, shopAngle } from './approach.js'
 import { blocks, paths, residences, seeded } from './site.js'
 import { stairs, point } from './stairs.js'
 import { footprints } from './structure.js'
@@ -39,6 +39,11 @@ export function drawMap(canvas, x, z, a, f, indoor) {
     rect(24, 0, 168, 77, '#e7e5d7')
     c.lineJoin = 'round'
     for (let p of paths) path(p, 8, '#fffdf7')
+    c.fillStyle = '#dcd9cd'
+    c.beginPath()
+    for (const p of plaza) c.lineTo(...p)
+    c.fill()
+    rect(146, -24, 5, 23, '#ae7852')
     for (let [x, z, u, v] of residences) {
       path(
         [
@@ -58,7 +63,7 @@ export function drawMap(canvas, x, z, a, f, indoor) {
       )
     }
     path(
-      Array.from({ length: 32 }, (_, i) => onDrive((i * driveLength) / 31)),
+      Array.from({ length: 32 }, (_, i) => onDrive((i * arcLength) / 31)),
       5,
       '#767e83',
     )
@@ -71,6 +76,7 @@ export function drawMap(canvas, x, z, a, f, indoor) {
       3,
       '#cf914e',
     )
+    for (const { x, z } of dormDoors) rect(x - 1.65, z - 1.65, 3.3, 3.3, '#b06938')
     path([shopPoint(-9, 18), shopPoint(-9, -16), [200, -39]], 3.8, '#c88654')
     c.save()
     c.translate(...shopPoint(0, 0))

@@ -10,7 +10,7 @@ test('classroom wing locations and slab elevations', () => {
       start: [x, z, , f],
     },
   ] of sites.entries()) {
-    assert.equal(inside(x, z, f), i >= 5 && i < 21)
+    assert.equal(inside(x, z, f), (i >= 5 && i < 21) || sites[i].name === '식당 출구')
     assert.ok(f < 4)
   }
   assert.equal(inside(32, -30), false)

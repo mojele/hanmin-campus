@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { frame, label, material, texture, PI } from './kit.js'
-import { landing as h, run, steps, onDrive, driveLength, driveWidth, driveLevel } from './approach.js'
+import { inPlaza, landing as h, run, steps, onDrive, arcLength, driveWidth, driveLevel } from './approach.js'
 const steel = 0xaeb5b9,
   chalk = 0xeeeae1,
   dark = 0x3a4851
@@ -51,11 +51,11 @@ export function guard(b, boxes, p, q, wall = false) {
   b.post(X, Y + (wall ? 0.85 : 0.54), Z, 0.044, wall ? 0.41 : 1.04, steel)
 }
 function driveway(b, boxes) {
-  const n = Math.ceil(driveLength / 0.48),
+  const n = Math.ceil(arcLength / 0.48),
     verts = [],
     uv = []
   const sample = (i, u, dy = 0) => {
-    const s = (i / n) * driveLength,
+    const s = (i / n) * arcLength,
       [x, z] = onDrive(s, u)
     return [x, driveLevel(s) + dy, z]
   }
@@ -65,10 +65,10 @@ function driveway(b, boxes) {
       const u = side * half,
         a = sample(i, u),
         c = sample(i + 1, u)
-      if (side === -1 && a[2] < -34.4 && a[2] > -42.4) continue
+
       if (i % 4 === 0) {
         const end = sample(Math.min(i + 4, n), u)
-        if (side === 1 || end[2] > -34.4 || a[2] < -42.4) guard(b, boxes, a, end, true)
+        guard(b, boxes, a, end, true)
       }
       const edge = u - side * 0.19
       beam(b, sample(i, edge, 0.08), sample(i + 1, edge, 0.08), 0.27, 0.19, i % 2 ? 0x353534 : 0xeeb752)
@@ -104,11 +104,6 @@ function driveway(b, boxes) {
   const mesh = new T.Mesh(g, material(road, { side: T.DoubleSide }))
   mesh.castShadow = mesh.receiveShadow = true
   b.root.add(mesh)
-  const [x, z] = onDrive(driveLength + 5)
-  b.box(x, 2.55, z + 2.5, driveWidth, 5.1, 5, 0xaba9a3)
-  for (const k of [-half, half]) guard(b, boxes, [x + k, 5.1, z], [x + k, 5.1, z + 5], true)
-  guard(b, boxes, [x - half, driveLevel(driveLength), z], [x + half, driveLevel(driveLength), z])
-  b.box(x, 2.5, z, driveWidth, 5.18, 0.18, 0xd0cec8)
 }
 function stairway(b, boxes) {
   const a = 197 + run
@@ -235,6 +230,8 @@ export function dormStorey(m, w, f, y) {
   for (let j = 0; j < n; j++) {
     const u = ((j + 0.5) * w) / n - w / 2,
       span = Math.min((w / n) * 0.58, 2.28)
+    // The upper courtyard covers a portion of the lower brick storey.
+    if (y === 3.22 && [-1, 0, 1].some((k) => inPlaza(...m.xy(u + (k * span) / 2, 0.52)))) continue
     m.box(u, y + 1.68, 0.144, span, 1.32, 0.065, 0xb3b8b6)
     m.box(u, y + 1.68, 0.187, span - 0.09, 1.22, 0.036, [0x79949f, 0x456276, 0x5e7d88][(j + f) % 3])
     m.box(u, y + 1.69, 0.213, span * 0.44, 1.19, 0.018, [0x5c7889, 0x7c9aa2, 0x466273][(j * 2 + f) % 3])

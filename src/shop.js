@@ -148,27 +148,6 @@ function sideApproach(b, boxes) {
       b.box(-9, y + 0.001, z - 0.06, 3.94, 0.004, 0.029, 0x848686)
     }
   b.box(-9, 1.575, -9.6, 4, 3.15, 1.4, 0xc3c0b8)
-  const edge = (v) => (13.7 + 0.8 * v) / 0.6
-  const rim = [
-    [-11, -14.2],
-    [-11, -19],
-    [edge(-19), -19],
-    [edge(-14.2), -14.2],
-  ]
-  const geom = new T.ExtrudeGeometry(new T.Shape(rim.map(([u, v]) => new T.Vector2(u, -v))), {
-    depth: 5.1,
-    bevelEnabled: false,
-  })
-  geom.rotateX(-PI / 2)
-  const deck = new T.Mesh(geom, new T.MeshLambertMaterial({ color: 0xbab8af }))
-  deck.receiveShadow = deck.castShadow = true
-  b.root.add(deck)
-  for (const [a, d] of [
-    [rim[0], rim[1]],
-    [rim[1], rim[2]],
-    [[-7, -14.2], rim[3]],
-  ])
-    guard(b, boxes, [a[0], 5.1, a[1]], [d[0], 5.1, d[1]])
   const arc = (t) => [-1.92 + 2.48 * Math.sin(t), H + 2.22 + 1.08 * Math.cos(t)]
   for (let j = -6; j < 6; j++) {
     const [z, y] = arc(j * 0.18),

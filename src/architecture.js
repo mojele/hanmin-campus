@@ -1,3 +1,4 @@
+import { courtyard, terrace } from './terraces.js'
 import { snackShop } from './shop.js'
 import { maru, dormStorey } from './maru.js'
 import * as T from 'three'
@@ -101,7 +102,24 @@ export function architecture(scene, boxes, outdoor) {
         )
         if (!open) boxes[f].push([cx, cz, len, 0.36, a])
       }
-      if (z === 0 && Z === 0 && x < 43) {
+      if (!f && x === 145 && X === 145 && z === -16.9) {
+        for (const [p, q] of [
+          [Z, -23.64],
+          [-21.46, z],
+        ]) {
+          facade(b, x, (p + q) / 2, q - p, PI / 2, 0, levels[1], stone)
+          boxes[0].push([x, (p + q) / 2, 0.36, q - p])
+        }
+      } else if (!f && x === 145.9 && X === 145.9) {
+        const d = Math.abs(z - Z)
+        b.box(x, 3.88, (z + Z) / 2, 0.38, 0.64, d, stone)
+        b.box(x, 0.13, (z + Z) / 2, 0.37, 0.26, d, stone)
+        b.face(x, 1.91, (z + Z) / 2, d, 3.3, panes, PI / 2)
+        for (let j = 0; j <= 7; j++)
+          b.box(x, 1.91, z + ((Z - z) * j) / 7, 0.15, 3.3, j % 7 ? 0.052 : 0.24, ivory)
+        for (let y of [0.92, 2.93]) b.box(x, y, (z + Z) / 2, 0.147, 0.056, d, ivory)
+        boxes[0].push([x, (z + Z) / 2, 0.36, d])
+      } else if (z === 0 && Z === 0 && x < 43) {
         edge(x, 43)
         edge(43, 59, !f)
         edge(59, 93)
@@ -181,6 +199,8 @@ export function architecture(scene, boxes, outdoor) {
     b.box(x, 15.88, -8, 4, 1.75, 3.6, 0xb3b7b3)
     for (let j = 0; j < 8; j++) b.box(x, 15.36 + j * 0.16, -6.16, 3.5, 0.067, 0.08, slate)
   }
+  courtyard(b, outdoor, windows)
+  terrace(b, outdoor)
   maru(b, outdoor, windows)
   snackShop(scene, outdoor)
   for (const [i, [x, z, X, Z]] of residences.entries()) {
