@@ -5,7 +5,8 @@ const file = 'dist/Hanmin3D.html'
 const notices = ['three', 'lucide', '@fontsource-variable/noto-sans-kr']
   .map((name) => name + '\n' + read('node_modules/' + name + '/LICENSE'))
   .join('\n')
-let html = read('dist/index.html')
+let html = read('dist/index.html').replace(/(src|href)="(\/assets\/[^"]+\.jpg)"/g,
+  (_,attr,file)=>attr+'="data:image/jpeg;base64,'+fs.readFileSync('dist'+file).toString('base64')+'"')
 html = html.replace(
   /<script [^>]*src="(\/assets\/[^"]+)"[^>]*><\/script>/,
   (_, name) =>
